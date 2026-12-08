@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>PayMatch — UPI / QR Ph Reconciliation · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> PayMatch <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your book is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Retail · India and the Philippines</p>
+    <h1>Did the money actually arrive?</h1>
+    <p class="lede">Import your UPI, GCash, Maya or QR Ph statement. PayMatch pairs each payment with the day's sales, flags the failed, pending, reversed and double-credited ones, and keeps personal money out of the shop's takings.</p>
+    <div class="who">
+      <span class="pill">Shops taking UPI or QR Ph alongside cash</span>
+      <span class="pill reg">UPI · QR Ph · statement as the record</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="periodline">
+    <div class="field">
+      <label for="from">From</label>
+      <div class="inp"><input type="date" id="from"></div>
+    </div>
+    <div class="field">
+      <label for="to">To</label>
+      <div class="inp"><input type="date" id="to"></div>
+    </div>
+    <div class="btnrow tight">
+      <button class="btn primary" type="button" id="run">Reconcile</button>
+      <a class="btn ghost" id="export" href="api/reconcile.csv">Download CSV</a>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="result" aria-pressed="true">Reconciliation</button>
+    <button type="button" data-tab="import" aria-pressed="false">Import</button>
+    <button type="button" data-tab="sales" aria-pressed="false">Sales</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── reconciliation ───────── -->
+  <section class="card panel" id="panel-result">
+    <h2>Reconciliation</h2>
+    <div class="counts" id="counts"></div>
+    <p class="empty" id="result-empty" hidden>Nothing in this period yet. Import a statement and the day's sales under <strong>Import</strong>, or load one of the examples there to see how it works.</p>
+
+    <h3 class="sub">To check</h3>
+    <ul class="exceptions" id="exceptions"></ul>
+
+    <h3 class="sub">Digital sales</h3>
+    <div class="tablewrap"><table class="breakdown grid" id="sales-table">
+      <thead><tr><th>When</th><th class="num">Amount</th><th>Ref noted</th><th>Paid by</th><th>Finding</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h3 class="sub">Money in on the statement</h3>
+    <div class="tablewrap"><table class="breakdown grid" id="payments-table">
+      <thead><tr><th>When</th><th class="num">Amount</th><th>From</th><th>Reference</th><th>Status</th><th>Pile</th><th>Why</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h3 class="sub">By day</h3>
+    <div class="tablewrap"><table class="breakdown grid" id="days-table">
+      <thead><tr><th>Day</th><th class="num">Digital sales</th><th class="num">Shop received</th><th class="num">Unpaid sales</th><th class="num">Personal</th><th class="num">Unexplained</th><th class="num">Cash sales</th><th class="num">To check</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="note">A sale is paired with a settled payment by the reference you noted (the last four digits are enough), or else by the same amount nearest in time within your match window. A payment counts only once it says success: failed, pending and reversed rows never pay for a sale. Cash sales are listed for the drawer count and never matched.</p>
+  </section>
+
+  <!-- ───────── import ───────── -->
+  <section class="card panel" id="panel-import" hidden>
+    <h2>Import a statement and the day's sales</h2>
+    <p class="hint">Download the statement from your bank, UPI merchant app or e-wallet as CSV and choose it here. Columns are recognised by their headers — date, time, amount (or credit and debit), status, reference or UTR, payer, remarks — and the tool tells you which column it read as what. Importing an overlapping statement again is safe: rows already in the book are skipped, and a payment that was pending and has since settled is updated.</p>
+
+    <div class="row2">
+      <div class="field">
+        <label for="stmt-file">Statement file <span class="hint">CSV, semicolon or tab separated</span></label>
+        <input type="file" id="stmt-file" accept=".csv,.txt,text/csv">
+      </div>
+      <div class="field">
+        <label for="stmt-source">Which account <span class="hint">a name for your own reference</span></label>
+        <div class="inp"><input type="text" id="stmt-source" placeholder="Shop UPI — bank current account" maxlength="120"></div>
+      </div>
+    </div>
+    <div class="btnrow tight"><button class="btn primary" type="button" id="stmt-go">Import statement</button></div>
+    <div id="stmt-result" class="importres"></div>
+
+    <h3 class="sub">Sales</h3>
+    <p class="hint">A till or POS export, or a spreadsheet: date, time, amount, and optionally payment method, the reference the customer showed, and a note. With no method column every row is taken as a digital sale. Card and credit sales are left out — they never appear on a UPI or wallet statement. Sales have no reference of their own, so importing the same sales file twice adds them twice.</p>
+    <div class="field">
+      <label for="sales-file">Sales file</label>
+      <input type="file" id="sales-file" accept=".csv,.txt,text/csv">
+    </div>
+    <div class="btnrow tight"><button class="btn primary" type="button" id="sales-go">Import sales</button></div>
+    <div id="sales-result" class="importres"></div>
+
+    <h3 class="sub">Try it with an example</h3>
+    <p class="hint">A made-up morning at a counter, 1 December 2026, with every kind of finding in it. It loads into your book like any import; remove it afterwards under <strong>Settings</strong> by deleting that day. The files are also there to show what an import looks like:
+      <a href="examples/statement-in.csv" download>statement-in.csv</a>, <a href="examples/sales-in.csv" download>sales-in.csv</a>,
+      <a href="examples/statement-ph.csv" download>statement-ph.csv</a>, <a href="examples/sales-ph.csv" download>sales-ph.csv</a>.</p>
+    <div class="btnrow tight">
+      <button class="btn ghost" type="button" id="example-in">Load the India example (₹, UPI)</button>
+      <button class="btn ghost" type="button" id="example-ph">Load the Philippines example (₱, QR Ph)</button>
+    </div>
+  </section>
+
+  <!-- ───────── sales ───────── -->
+  <section class="card panel" id="panel-sales" hidden>
+    <h2>Record a sale</h2>
+    <form id="sale-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="s-date">Date</label>
+          <div class="inp"><input type="date" id="s-date" required></div>
+        </div>
+        <div class="field">
+          <label for="s-time">Time <span class="hint">optional, helps pairing</span></label>
+          <div class="inp"><input type="time" id="s-time"></div>
+        </div>
+        <div class="field">
+          <label for="s-amount">Amount</label>
+          <div class="inp has-pre"><span class="pre" id="s-cur">₹</span><input type="text" id="s-amount" inputmode="decimal" required placeholder="250.00"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="s-method">Paid by</label>
+          <select id="s-method">
+            <option value="digital">UPI / e-wallet / QR</option>
+            <option value="cash">Cash</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="s-ref">Reference shown <span class="hint">last 4+ digits, optional</span></label>
+          <div class="inp"><input type="text" id="s-ref" maxlength="64"></div>
+        </div>
+        <div class="field">
+          <label for="s-note">Note <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="s-note" maxlength="300"></div>
+        </div>
+      </div>
+      <div class="btnrow tight">
+        <button class="btn primary" type="submit" id="s-save">Save sale</button>
+        <button class="btn ghost" type="button" id="s-cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Sales in the period</h3>
+    <div class="tablewrap"><table class="breakdown grid" id="sales-list">
+      <thead><tr><th>When</th><th class="num">Amount</th><th>Paid by</th><th>Ref</th><th>Note</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings</h2>
+    <form id="settings-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="set-market">Market</label>
+          <select id="set-market">
+            <option value="IN">India (₹, UPI)</option>
+            <option value="PH">Philippines (₱, QR Ph, e-wallets)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="set-order">Slashed dates on your files read as</label>
+          <select id="set-order">
+            <option value="DMY">day / month / year</option>
+            <option value="MDY">month / day / year</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="set-business">Business name <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="set-business" maxlength="120"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="set-window">Match window, minutes <span class="hint">sale to payment</span></label>
+          <div class="inp"><input type="number" id="set-window" min="0" max="1440" step="1"></div>
+        </div>
+        <div class="field">
+          <label for="set-double">Double-payment window, minutes</label>
+          <div class="inp"><input type="number" id="set-double" min="0" max="1440" step="1"></div>
+        </div>
+        <div class="field">
+          <label for="set-pending">Chase a pending payment after, days <span class="hint">check current rules</span></label>
+          <div class="inp"><input type="number" id="set-pending" min="0" max="365" step="1"></div>
+        </div>
+      </div>
+      <p class="note">The windows are this tool's conventions, not rules. The pending follow-up should follow the turnaround time your bank or wallet provider publishes for failed and pending transactions; those times are set by the regulator and the network and do change, so check current rules before relying on the default of one day.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="set-payers">Personal payers <span class="hint">one per line: a name, UPI ID, phone or account number</span></label>
+          <textarea id="set-payers" rows="5" placeholder="SUNITA DEVI&#10;my-savings@okaxis"></textarea>
+        </div>
+        <div class="field">
+          <label for="set-keywords">Personal keywords <span class="hint">one per line, matched in the note</span></label>
+          <textarea id="set-keywords" rows="5"></textarea>
+        </div>
+      </div>
+      <div class="btnrow tight"><button class="btn primary" type="submit">Save settings</button></div>
+    </form>
+
+    <h3 class="sub">Your data</h3>
+    <p class="hint" id="data-summary"></p>
+    <div class="row3">
+      <div class="field">
+        <label for="del-from">Delete from</label>
+        <div class="inp"><input type="date" id="del-from"></div>
+      </div>
+      <div class="field">
+        <label for="del-to">to</label>
+        <div class="inp"><input type="date" id="del-to"></div>
+      </div>
+      <div class="btnrow tight end"><button class="btn ghost danger" type="button" id="del-go">Delete these days</button></div>
+    </div>
+    <p class="hint">Removes every statement row, sale and decision dated in those days, to start them again from fresh files. It cannot be undone; the data file is the only copy.</p>
+  </section>
+
+  <div class="note">
+    <p><strong>This is a bookkeeping aid, not a bank.</strong> It knows only the statements and sales you give it; a payment missing from the file you imported cannot be found. A "success" on a statement is the provider's word, and a dispute or reversal can still follow. Nothing here is legal, tax or accounting advice, and it does not decide whether an account may be used for business — ask your bank or wallet provider about their terms for merchant and personal accounts.</p>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Stored on this machine only · no network calls</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

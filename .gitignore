@@ -1,0 +1,16 @@
+# the built binary
+/paymatch-upi-qr-ph-reconciliation
+/paymatch-upi-qr-ph-reconciliation.exe
+
+# the owner's statements and sales — never commit them
+*-data.json
+*-data.json.tmp-*
+reconciliation-*.csv
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+node_modules/

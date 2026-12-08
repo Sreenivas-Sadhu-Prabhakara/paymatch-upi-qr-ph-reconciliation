@@ -1,0 +1,90 @@
+/* PayMatch — the few components the shared kit does not carry: the period
+   line, count tiles, the exceptions list and the pile chips. Built from the
+   kit's tokens so light and dark both work. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 8px; font-size: .98rem; }
+.panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 76ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+.empty { font-size: .9rem; color: var(--ink-3); }
+
+.periodline { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: end; margin: 22px 0 0; }
+.periodline .field { margin: 0; }
+@media (max-width: 640px) { .periodline { grid-template-columns: 1fr 1fr; } .periodline .btnrow { grid-column: 1 / -1; } }
+.btnrow.tight { margin-top: 0; }
+.btnrow.end { align-self: end; margin-bottom: 14px; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 640px) { .row3, .row2 { grid-template-columns: 1fr; } }
+
+input[type=date], input[type=time], textarea {
+  width: 100%; font: inherit; font-size: .95rem; padding: 10px 12px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+}
+textarea { font-family: var(--mono); font-size: .85rem; resize: vertical; }
+input[type=file] { font: inherit; font-size: .85rem; color: var(--ink-2); max-width: 100%; }
+input:focus, textarea:focus { outline: 2px solid var(--tool); outline-offset: 1px; border-color: var(--tool); }
+.btn.danger:hover { color: var(--bad); border-color: var(--bad); }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 6px; }
+.counts .c { flex: 1 1 140px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; min-width: 0; }
+.counts .c .n { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c .s { font-size: .76rem; color: var(--ink-3); }
+.counts .c.red { border-left: 3px solid var(--bad); }
+.counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); }
+.counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); }
+.counts .c.green .n { color: var(--ok); }
+.counts .c.grey { border-left: 3px solid var(--line-2); }
+
+/* exceptions */
+.exceptions { list-style: none; padding: 0; margin: 0; }
+.exceptions li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;
+  padding: 10px 0; border-top: 1px solid var(--line); font-size: .9rem; color: var(--ink-2); }
+.exceptions li:first-child { border-top: none; }
+.exceptions .when { font-family: var(--mono); font-size: .74rem; color: var(--ink-3); display: block; }
+.exceptions .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.exceptions li.none { display: block; color: var(--ok); }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .72rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.red::before { background: var(--bad); }
+.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.amber::before { background: var(--warn); }
+.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.green::before { background: var(--ok); }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table.grid { min-width: 640px; }
+table.grid td { vertical-align: top; }
+table.grid td.mono { font-family: var(--mono); font-size: .8rem; white-space: nowrap; }
+table.grid td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+table.grid tr.muted td { color: var(--ink-3); }
+table.grid td.acts { white-space: nowrap; text-align: right; }
+.mini { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.mini:hover { color: var(--ink); border-color: var(--ink-3); }
+.mini.danger:hover { color: var(--bad); border-color: var(--bad); }
+
+.importres { margin: 12px 0 0; font-size: .85rem; color: var(--ink-2); }
+.importres dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0; }
+.importres dt { font-family: var(--mono); font-size: .76rem; color: var(--ink-3); }
+.importres dd { margin: 0; }
+.importres ul { margin: 6px 0 0; padding-left: 18px; color: var(--warn); }
+
+/* the data-file path in the top bar: truncated, and left to the Settings tab on a phone */
+#data-file { min-width: 0; max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { #data-file { display: none; } }

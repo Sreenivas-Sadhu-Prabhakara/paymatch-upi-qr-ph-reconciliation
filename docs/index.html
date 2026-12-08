@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>PayMatch — UPI / QR Ph Reconciliation · Open MSME</title>
+<meta name="description" content="A free, single-binary tool that reconciles a shop's UPI, GCash, Maya or QR Ph statement against its recorded sales: which sales were really paid, which payments failed, are stuck pending, were reversed or credited twice, and which inflows were personal money.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> PayMatch <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Retail · India and the Philippines</p>
+    <h1>PayMatch: UPI and QR Ph reconciliation for small shops</h1>
+    <p class="lede">A counter that takes UPI, GCash, Maya or QR Ph sees a phone screen saying "paid". The statement is what says whether the money arrived. PayMatch imports the statement, pairs every payment with the day's sales, flags what failed, is stuck pending, was reversed or was credited twice, and keeps the owner's personal money out of the shop's takings.</p>
+    <div class="who">
+      <span class="pill">Sari-sari stores, kiranas, tea stalls, bakeries, pharmacies</span>
+      <span class="pill reg">PSS Act 2007 · RA 11127 · QR Ph (BSP Circ. 1055)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You give it two files: the statement you downloaded from your bank, UPI merchant app or e-wallet, and the day's sales from your till, POS or a spreadsheet. Or you type the sales in as you make them. Then it answers four questions.</p>
+    <ol class="steps">
+      <li><strong>Which payments actually settled?</strong> Rows that share a reference number are one payment's history. A pending row followed by a success row is one payment, not two. A reversal or a debit under the same reference takes the money back. A second success under the same reference is a duplicate credit. It is counted once and flagged.</li>
+      <li><strong>Which settled payment pays for which sale?</strong> The reference you noted at the counter decides first; the last four digits are enough. After that, equal amounts are paired nearest in time, within a match window you set (30 minutes by default). A sale with no time is paired within the same day.</li>
+      <li><strong>Which sales were never paid?</strong> If a sale's only lookalike payment failed or is still pending, the tool says so: "ask the customer to pay again, or wait". A sale with nothing on the statement at all is flagged too, because a screenshot shown at the counter is not a settled payment.</li>
+      <li><strong>What is the rest of the money?</strong> A settled inflow that paid for no sale is <em>personal</em> if its payer is on your personal list or its note has one of your keywords. You can also mark it by hand. Otherwise it is <em>unexplained</em> until you record the sale or mark it. Two equal payments from the same payer minutes apart, with only one sale between them, are flagged as a customer who probably paid twice.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>The example that ships with the tool is a made-up morning at a tea and sweets counter in India on 1 December 2026. It has nine digital sales, two cash sales and thirteen statement rows. The tool is reconciled on 3 December:</p>
+<pre>Digital sales        ₹1,310.00   9 sales
+Paid and settled       ₹775.00   6 matched (each 1 minute from its sale)
+Not paid               ₹535.00   3 sales
+Unexplained in         ₹215.00   no sale, no rule
+Personal in          ₹2,000.00   payer SUNITA DEVI is on the personal list
+Failed · pending       ₹250.00 · ₹85.00   never counted
+Duplicate credit       ₹310.00   same UTR twice, counted once
+Cash sales             ₹135.00   what the drawer should hold
+
+To check
+  payment failed   Sale of ₹250.00: the only payment that fits it failed
+                   (PRIYA M, ref 433512008811). Ask the customer to pay again.
+  payment failed   Sale of ₹85.00: the only payment that fits it is still pending.
+  pending, overdue ₹85.00 from KIRAN has been pending for more than 1 day(s).
+  no payment       Sale of ₹200.00 recorded as digital, but nothing settled fits it.
+  paid twice?      ₹40.00 from AMIT S repeats a payment of the same amount
+                   one minute earlier, with only one sale to show for it.
+  duplicate credit ₹310.00 from LAKSHMI repeats reference 433512000106.
+  no sale          ₹175.00 from UNKNOWN PAYER settled but matches no sale.</pre>
+    <p>The ₹95.00 from RAVI shows up twice in the file, once as pending at 13:40 and once as success at 13:42. It counts once and pays for the 13:41 sale. The ₹250.00 sale was matched by the reference the cashier noted (<code>8811</code>). That reference belongs to a failed payment, so the tool does not go on to pair the sale with some other ₹250.00. There is a Philippine example as well, in pesos with month-first dates and a 12-hour clock.</p>
+
+    <h2>Who it's for</h2>
+    <p>Small shops in <strong>India</strong> that take UPI, and in the <strong>Philippines</strong> that take GCash, Maya or any QR Ph code, alongside cash. Especially the ones where the QR on the counter is the owner's own account, so family transfers, rent and salary land in the same place as the day's sales.</p>
+
+    <h2>The rules it works within</h2>
+    <p>PayMatch does not connect to any payment network. It reads the statement your provider gave you, and the rules below are why that statement is the record.</p>
+    <ul>
+      <li><strong>India.</strong> Payment systems are regulated by the Reserve Bank of India under the <strong>Payment and Settlement Systems Act, 2007</strong>. UPI is operated by the National Payments Corporation of India (NPCI), and its transactions are either person-to-person (P2P) or person-to-merchant (P2M). For failed transactions, the RBI circular on <strong>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions using authorised Payment Systems</strong> (20 September 2019) sets the time limits for reversal and compensation. This tool does not hard-code those limits. The pending follow-up is a setting, so <em>check current rules</em>.</li>
+      <li><strong>Philippines.</strong> Payment systems are overseen by the Bangko Sentral ng Pilipinas under the <strong>National Payment Systems Act (Republic Act No. 11127)</strong>. E-money issuers such as wallets are governed by BSP rules on electronic money, first set out in <strong>BSP Circular No. 649 (2009)</strong>. <strong>QR Ph</strong> is the national QR code standard adopted under <strong>BSP Circular No. 1055 (2019)</strong>, so one code takes payments from any participating bank or wallet. Which statement the money shows up on depends on the account behind your code.</li>
+      <li><strong>Merchant versus personal accounts.</strong> Banks and wallets have their own terms on business use of personal accounts and on merchant accounts. The tool does not judge whether your account is the right kind. It separates the money so you can see what the shop actually took. Ask your provider about their terms.</li>
+    </ul>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+<pre># build it once, then run the binary anywhere
+go build -o paymatch-upi-qr-ph-reconciliation .
+./paymatch-upi-qr-ph-reconciliation
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./paymatch-upi-qr-ph-reconciliation -addr 127.0.0.1:8137 -data ~/paymatch.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so nobody else on your network can reach it unless you deliberately change <code>-addr</code>. To see how it works before using your own files, go to <strong>Import</strong> and choose <strong>Load the India example</strong> or <strong>Load the Philippines example</strong>.</p>
+
+    <h2>Importing statements</h2>
+    <p>Bank and wallet exports all differ, so the tool finds the header row by itself, even under a preamble of account details, and reads columns by their names. Names it knows include Date, Transaction Date, Time, Amount, Credit/Debit, Deposit/Withdrawal, Dr/Cr, Type, Status, UTR, RRN, UPI Ref No, Reference No., Payer, Name, VPA, Narration, Remarks and Description. After each import it shows which column it read as what. A bank narration like <code>UPI/CR/412345678901/RAMESH K/…</code> gives up its 12-digit reference and payer name. Unreadable rows, such as balance lines and totals, are skipped with a warning that names the line. An amount with a decimal comma, or with three significant decimals, is refused rather than guessed at.</p>
+    <p>Importing an overlapping statement again is safe. Rows already in the book are skipped, and a payment that was pending and has since settled is updated in place.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>. The path is printed at start-up and shown in the interface. The file is written with owner-only permissions, atomically: to a temporary file first, then renamed. Back it up by copying that one file. Nothing leaves your machine. There is no account, no telemetry, no update check, no third-party script or font, and no connection to any bank, wallet or network. All amounts are held in whole paise or centavos, never as floating-point numbers.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Settled, not just sent</h3><p>Pending, failed, reversed and disputed rows are read as a payment's history under one reference. Only settled money pays for a sale.</p></div>
+      <div class="feat"><h3>Sales paired to payments</h3><p>By the reference you noted first, then by equal amount nearest in time, inside a window you set.</p></div>
+      <div class="feat"><h3>Failed at the counter</h3><p>A sale whose only matching payment failed or is pending is named, with the payer and the reference to chase.</p></div>
+      <div class="feat"><h3>Duplicates and double taps</h3><p>The same reference credited twice is counted once. The same payer paying the same amount twice in minutes is flagged as a likely refund.</p></div>
+      <div class="feat"><h3>Shop or personal</h3><p>A personal payer list, personal keywords, and a per-payment override keep family money and transfers out of the takings.</p></div>
+      <div class="feat"><h3>Any export, any order</h3><p>CSV, semicolon or tab separated. Day-first or month-first dates. Rupee lakh grouping or peso thousands. A header found below a preamble.</p></div>
+      <div class="feat"><h3>Day by day</h3><p>A period summary per day, a list of what to check ordered by severity, and one CSV with every sale and payment and what the tool made of it.</p></div>
+      <div class="feat"><h3>Cash beside it</h3><p>Cash sales are kept for the drawer count and never matched against the statement.</p></div>
+    </div>
+
+    <details class="assumptions">
+      <summary>Every default, and what it is based on</summary>
+      <p><strong>Match window, 30 minutes.</strong> This tool's convention. It is the time between a sale written down and its payment showing on the statement. Narrow it on a busy counter where many sales share an amount.</p>
+      <p><strong>Double-payment window, 10 minutes.</strong> This tool's convention.</p>
+      <p><strong>Pending follow-up, 1 day.</strong> A placeholder, not a regulatory figure. Set it from the turnaround time your bank or wallet provider publishes for failed and pending transactions, and check current rules.</p>
+      <p><strong>Personal keywords.</strong> A short starting list (self transfer, own account, salary, loan, rent, family, plus padala and allowance for the Philippines) that you edit.</p>
+      <p><strong>No fees, no MDR, no tax.</strong> The tool computes no merchant discount rate, wallet fee or tax on anything. It reconciles amounts only.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>A bookkeeping aid, not a bank.</strong> It knows only the files you give it. A payment missing from the statement you imported cannot be found, and a "success" on a statement is the provider's word: a dispute or reversal can still follow. It does not split one sale across several payments, or one payment across several sales. It does not reconcile a payment gateway's settlement batches against bank credits. It does not file anything with anyone. Nothing here is legal, tax or accounting advice.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
